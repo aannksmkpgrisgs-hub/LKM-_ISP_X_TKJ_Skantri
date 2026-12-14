@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LKM Mobile - Menganalisis Peran ISP dalam Kehidupan Pribadi Siswa</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Prevent auto-zoom on mobile inputs */
+        @media (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+                margin-bottom: 1rem !important;
+                padding: 1rem !important;
+            }
+            .print-header {
+                border-bottom: 2px solid #1e3a8a !important;
+            }
+            textarea, input, select {
+                border: none !important;
+                background: transparent !important;
+                resize: none !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                padding: 0 !important;
+            }
+        }
+
+        /* Hide scrollbars for slick mobile UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-28 md:pb-16 selection:bg-blue-600 selection:text-white">
+
+    <!-- Desktop & Mobile Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+            <!-- Branding -->
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-blue-500/20 shrink-0">
+                    <i class="fa-solid fa-wifi"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-slate-900 text-xs sm:text-base leading-tight">SMKS PGRI Singosari</h1>
+                    <p class="text-[10px] sm:text-xs text-blue-600 font-bold uppercase tracking-wider">LKM Mobile: Peran ISP</p>
+                </div>
+            </div>
+
+            <!-- Desktop Actions & Progress -->
+            <div class="hidden md:flex items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 block font-semibold">Progres Pengisian</span>
+                        <span id="progressTextDesktop" class="text-xs font-bold text-blue-600">0% Selesai</span>
+                    </div>
+                    <div class="w-28 bg-slate-200 rounded-full h-2.5 overflow-hidden p-0.5">
+                        <div id="progressBarDesktop" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-300 w-0"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-print"></i> Cetak / PDF
+                    </button>
+                    <button onclick="copyFormattedText()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-copy"></i> Salin
+                    </button>
+                    <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-file-export"></i> Ekspor
+                    </button>
+                    <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Top Quick Badge -->
+            <div class="flex md:hidden items-center gap-2">
+                <div class="text-right">
+                    <span id="progressTextMobileTop" class="text-xs font-black text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/60">0%</span>
+                </div>
+                <button onclick="openResetModal()" class="p-2 text-slate-400 hover:text-rose-600 text-sm active:scale-95">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Horizontal Section Navigation Tabs -->
+        <div class="bg-slate-50 border-t border-slate-200 px-2 py-1.5 flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-semibold no-print">
+            <a href="#sec-identity" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 whitespace-nowrap active:bg-blue-600 active:text-white transition"><i class="fa-solid fa-user-group text-blue-500 mr-1"></i>Identitas</a>
+            <a href="#sec-q1q2" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 whitespace-nowrap active:bg-blue-600 active:text-white transition"><i class="fa-solid fa-circle-question text-blue-500 mr-1"></i>Soal 1-2</a>
+            <a href="#sec-q3" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 whitespace-nowrap active:bg-blue-600 active:text-white transition"><i class="fa-solid fa-list-check text-blue-500 mr-1"></i>Soal 3 (Tabel HP)</a>
+            <a href="#sec-q4" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 whitespace-nowrap active:bg-blue-600 active:text-white transition"><i class="fa-solid fa-chart-pie text-blue-500 mr-1"></i>Soal 4 (Top 3)</a>
+            <a href="#sec-q57" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 whitespace-nowrap active:bg-blue-600 active:text-white transition"><i class="fa-solid fa-icons text-blue-500 mr-1"></i>Soal 5-7</a>
+            <a href="#sec-q810" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 whitespace-nowrap active:bg-blue-600 active:text-white transition"><i class="fa-solid fa-triangle-exclamation text-blue-500 mr-1"></i>Soal 8-10</a>
+        </div>
+    </header>
+
+    <!-- Main Form Container -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
+        
+        <!-- Header Banner Card -->
+        <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card print-header">
+            <div class="border-b border-slate-200 pb-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">
+                        <i class="fa-solid fa-graduation-cap"></i> Dasar Program Keahlian
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500">Kelas X / Semester Ganjil &bull; Pertemuan 1</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">LEMBAR KERJA MURID (LKM)</h2>
+                <p class="text-xs sm:text-base font-bold text-blue-800 mt-1">Materi: Menganalisis Peran ISP dalam Kehidupan Pribadi Siswa</p>
+                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <i class="fa-solid fa-school text-slate-400"></i> Satuan Pendidikan: <strong class="text-slate-700">SMKS PGRI Singosari</strong>
+                </p>
+            </div>
+
+            <!-- Learning Objectives & Instructions Collapsible / Compact for Mobile -->
+            <div class="grid md:grid-cols-2 gap-3 text-xs">
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-1.5 mb-1 text-xs">
+                        <i class="fa-solid fa-bullseye text-blue-600"></i> Tujuan Pembelajaran
+                    </h3>
+                    <p class="text-slate-600 leading-relaxed text-[11px] sm:text-xs">
+                        Peserta didik mampu menjelaskan pengertian ISP beserta fungsi dan perannya dalam kehidupan sehari-hari serta menganalisis peran ISP dalam mendukung aktivitas pribadi siswa.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-1.5 mb-1 text-xs">
+                        <i class="fa-solid fa-list-check text-blue-600"></i> Petunjuk Pengerjaan
+                    </h3>
+                    <ul class="text-slate-600 space-y-0.5 list-disc list-inside text-[11px] sm:text-xs">
+                        <li>Bentuk kelompok beranggotakan 2 siswa.</li>
+                        <li>Diskusikan pertanyaan berdasarkan pengalaman masing-masing.</li>
+                        <li>Isi formulir digital ini dengan lengkap & rinci.</li>
+                        <li>Presentasikan hasil diskusi di depan kelas.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Student Identity Form Section -->
+        <section id="sec-identity" class="scroll-mt-28 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2 mb-3 pb-2 border-b border-slate-100">
+                <i class="fa-solid fa-users text-blue-600"></i> Identitas Kelompok
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kelompok</label>
+                    <input type="text" id="groupName" oninput="saveAndCalculate()" placeholder="Contoh: Kelompok Network 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-slate-50/50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Anggota 1 (Siswa 1)</label>
+                    <input type="text" id="student1" oninput="saveAndCalculate()" placeholder="Nama Lengkap Siswa 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-slate-50/50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Anggota 2 (Siswa 2)</label>
+                    <input type="text" id="student2" oninput="saveAndCalculate()" placeholder="Nama Lengkap Siswa 2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-slate-50/50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas & Tanggal</label>
+                    <input type="text" id="classDate" oninput="saveAndCalculate()" placeholder="X TKJ 1 / 10 Ags 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-slate-50/50">
+                </div>
+            </div>
+        </section>
+
+        <!-- Questions 1 & 2 Section -->
+        <div id="sec-q1q2" class="scroll-mt-28 space-y-4 sm:space-y-6">
+            
+            <!-- Question 1: Pengertian ISP -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">1</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Pengertian ISP</h3>
+                        <p class="text-xs text-slate-600">Apa yang dimaksud dengan Internet Service Provider (ISP)? Jelaskan menggunakan bahasa kalian sendiri.</p>
+                    </div>
+                </div>
+                <textarea id="q1" oninput="saveAndCalculate()" rows="3" placeholder="Tuliskan pengertian ISP secara lengkap dan jelas..." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition custom-scrollbar bg-slate-50/30"></textarea>
+            </section>
+
+            <!-- Question 2: Fungsi ISP -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-3">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">2</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Fungsi ISP</h3>
+                        <p class="text-xs text-slate-600">Sebutkan dan jelaskan minimal 4 fungsi dari ISP dalam jaringan internet!</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fungsi 1</label>
+                        <input type="text" id="q2_1" oninput="saveAndCalculate()" placeholder="1. Menyediakan koneksi ke jaringan internet..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fungsi 2</label>
+                        <input type="text" id="q2_2" oninput="saveAndCalculate()" placeholder="2. Memberikan alamat IP (IP Address)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fungsi 3</label>
+                        <input type="text" id="q2_3" oninput="saveAndCalculate()" placeholder="3. Menyediakan layanan Translate DNS..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Fungsi 4</label>
+                        <input type="text" id="q2_4" oninput="saveAndCalculate()" placeholder="4. Memproteksi & memfilter lalu lintas data..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Question 3: Mobile Card View & Desktop Table View for Activities -->
+        <section id="sec-q3" class="scroll-mt-28 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+            <div class="flex items-start gap-2.5 mb-3">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">3</span>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Aktivitas Pribadi Siswa</h3>
+                    <p class="text-xs text-slate-600">Tuliskan minimal 7 aktivitas pribadi yang biasa kalian lakukan menggunakan internet beserta tingkat kepentingannya.</p>
+                </div>
+            </div>
+
+            <!-- Mobile Card Layout (Visible on Mobile Screens) -->
+            <div id="q3MobileCardsContainer" class="block md:hidden space-y-3">
+                <!-- Mobile Cards dynamically rendered via JS -->
+            </div>
+
+            <!-- Desktop Table Layout (Visible on Tablet/Desktop) -->
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-xs sm:text-sm text-left">
+                    <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 text-[11px] uppercase tracking-wider">
+                        <tr>
+                            <th class="p-3 w-10 text-center">No</th>
+                            <th class="p-3">Aktivitas Pribadi</th>
+                            <th class="p-3 w-36 text-center">Butuh Internet?</th>
+                            <th class="p-3 w-40 text-center">Seberapa Penting?</th>
+                        </tr>
+                    </thead>
+                    <tbody id="q3TableBody" class="divide-y divide-slate-200 bg-white">
+                        <!-- Dynamically generated rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Question 4: Top 3 Activities Analysis -->
+        <section id="sec-q4" class="scroll-mt-28 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+            <div class="flex items-start gap-2.5 mb-3">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">4</span>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Analisis Aktivitas Utama</h3>
+                    <p class="text-xs text-slate-600">Pilih 3 aktivitas utama dari pertanyaan No. 3 lalu analisis peran ISP dan dampaknya jika internet terputus.</p>
+                </div>
+            </div>
+
+            <div id="q4CardsContainer" class="space-y-3">
+                <!-- Dynamic Q4 Cards -->
+            </div>
+        </section>
+
+        <!-- Questions 5, 6, 7 Section -->
+        <div id="sec-q57" class="scroll-mt-28 space-y-4 sm:space-y-6">
+            
+            <!-- Question 5: Aktivitas Belajar -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">5</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Aktivitas Belajar</h3>
+                        <p class="text-xs text-slate-600">Jelaskan bagaimana ISP membantu kalian dalam kegiatan belajar di sekolah maupun di rumah!</p>
+                    </div>
+                </div>
+                <textarea id="q5" oninput="saveAndCalculate()" rows="3" placeholder="Contoh: Mengakses Google Classroom, browsing materi, menonton video edukasi..." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none transition custom-scrollbar bg-slate-50/30"></textarea>
+            </section>
+
+            <!-- Question 6: Aktivitas Komunikasi -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">6</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Aktivitas Komunikasi</h3>
+                        <p class="text-xs text-slate-600">Sebutkan aplikasi komunikasi yang kalian gunakan dan jelaskan peran ISP dalam penggunaan aplikasi tersebut.</p>
+                    </div>
+                </div>
+                <textarea id="q6" oninput="saveAndCalculate()" rows="3" placeholder="Contoh: WhatsApp, Instagram, Telegram. Peran ISP: Menyalurkan paket data pesan dan panggilan suara/video..." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none transition custom-scrollbar bg-slate-50/30"></textarea>
+            </section>
+
+            <!-- Question 7: Aktivitas Hiburan -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">7</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Aktivitas Hiburan</h3>
+                        <p class="text-xs text-slate-600">Sebutkan aktivitas hiburan yang membutuhkan internet dan jelaskan mengapa aktivitas tersebut membutuhkan layanan ISP.</p>
+                    </div>
+                </div>
+                <textarea id="q7" oninput="saveAndCalculate()" rows="3" placeholder="Contoh: Playing Mobile Legends, Streaming YouTube/TikTok. Butuh ISP karena butuh data real-time & ping rendah..." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none transition custom-scrollbar bg-slate-50/30"></textarea>
+            </section>
+        </div>
+
+        <!-- Questions 8, 9, 10 Section -->
+        <div id="sec-q810" class="scroll-mt-28 space-y-4 sm:space-y-6">
+            
+            <!-- Question 8: Analisis Gangguan (Studi Kasus 24 Jam) -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-3">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">8</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Analisis Gangguan (Studi Kasus)</h3>
+                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium mt-1">
+                            <i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i> Kasus: Bayangkan koneksi internet pada HP kalian tiba-tiba tidak dapat digunakan sama sekali selama 24 jam.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">a. Aktivitas apa saja yang akan terganggu?</label>
+                        <textarea id="q8_a" oninput="saveAndCalculate()" rows="2" placeholder="Daftar aktivitas yang akan terhenti..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">b. Aktivitas mana yang paling kalian rasakan dampaknya?</label>
+                        <textarea id="q8_b" oninput="saveAndCalculate()" rows="2" placeholder="Aktivitas terpenting yang sangat berdampak..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">c. Apa yang akan kalian lakukan untuk mengatasinya?</label>
+                        <textarea id="q8_c" oninput="saveAndCalculate()" rows="2" placeholder="Solusi alternatif atau tindakan yang diambil..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50/30"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Question 9: Analisis Kebutuhan Kecepatan -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">9</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Analisis Kebutuhan Bandwidth</h3>
+                        <p class="text-xs text-slate-600">Menurut kalian, apakah semua siswa membutuhkan layanan internet dengan kecepatan yang sama? Jelaskan alasannya.</p>
+                    </div>
+                </div>
+                <textarea id="q9" oninput="saveAndCalculate()" rows="3" placeholder="Jelaskan perbandingan kebutuhan kecepatan antar siswa berdasarkan aktivitasnya..." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none transition custom-scrollbar bg-slate-50/30"></textarea>
+            </section>
+
+            <!-- Question 10: Kesimpulan Pribadi -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 print-card">
+                <div class="flex items-start gap-2.5 mb-2.5">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-extrabold flex items-center justify-center shrink-0 text-xs mt-0.5">10</span>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Kesimpulan Pribadi</h3>
+                        <p class="text-xs text-slate-600">Lengkapi kalimat berikut: <em>"ISP penting bagi kehidupan saya karena ...."</em> Kemudian jelaskan jawaban kalian dalam 3–5 kalimat.</p>
+                    </div>
+                </div>
+                <textarea id="q10" oninput="saveAndCalculate()" rows="4" placeholder="Lengkapi kalimat dan berikan penjelasan kesimpulan 3-5 kalimat..." class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none transition custom-scrollbar bg-slate-50/30"></textarea>
+            </section>
+        </div>
+
+        <!-- Footer Info -->
+        <footer class="mt-8 mb-6 text-center text-xs text-slate-500 space-y-1 no-print">
+            <p class="font-semibold text-slate-600">SMKS PGRI Singosari &bull; LKM Digital Mobile</p>
+            <p class="text-[11px] text-slate-400"><i class="fa-solid fa-cloud-arrow-up mr-1 text-emerald-500"></i>Otomatis Tersimpan di Memori HP Anda</p>
+        </footer>
+    </main>
+
+    <!-- Mobile Floating Bottom Action Bar -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-2.5 shadow-lg md:hidden no-print">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+            <!-- Progress Circle/Bar -->
+            <div class="flex items-center gap-2 flex-1">
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="progressBarMobile" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full transition-all duration-300 w-0"></div>
+                </div>
+                <span id="progressTextMobile" class="text-xs font-bold text-blue-700 shrink-0">0%</span>
+            </div>
+
+            <!-- Mobile Buttons -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="copyFormattedText()" class="px-3 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center gap-1 shadow-md shadow-blue-500/20 active:scale-95">
+                    <i class="fa-solid fa-copy"></i> Salin
+                </button>
+                <button onclick="window.print()" class="px-2.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center gap-1 border border-slate-300 active:scale-95">
+                    <i class="fa-solid fa-print"></i> PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reset Confirmation -->
+    <div id="resetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+        <div class="bg-white rounded-2xl p-5 max-w-xs w-full shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-lg">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Hapus Semua Jawaban?</h3>
+            <p class="text-xs text-slate-500 mb-5">Semua data yang diisi di lembar kerja ini akan dikosongkan.</p>
+            <div class="flex items-center gap-2">
+                <button onclick="closeResetModal()" class="flex-1 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 active:scale-95">Batal</button>
+                <button onclick="confirmReset()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 shadow-md shadow-rose-500/20 active:scale-95">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-16 md:bottom-6 right-4 left-4 md:left-auto md:right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <i id="toastIcon" class="fa-solid fa-check-circle text-emerald-400 text-sm"></i>
+        <span id="toastMessage">Pesan Notifikasi</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "LKM_ISP_SMKS_PGRI_SINGOSARI_MOBILE_V3";
+
+        // Initialize on DOM ready
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTableQ3();
+            renderMobileCardsQ3();
+            renderCardsQ4();
+            loadSavedData();
+            saveAndCalculate();
+        });
+
+        // Render Desktop Table Row HTML
+        function renderTableQ3() {
+            const tbody = document.getElementById('q3TableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            for (let i = 1; i <= 7; i++) {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition";
+                tr.innerHTML = `
+                    <td class="p-2.5 text-center font-bold text-slate-500">${i}</td>
+                    <td class="p-2.5">
+                        <input type="text" id="q3_act_${i}" oninput="syncInputs('q3_act_${i}', 'q3_act_m_${i}'); updateQ4Options(); saveAndCalculate();" placeholder="Nama aktivitas ${i}..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </td>
+                    <td class="p-2.5 text-center">
+                        <select id="q3_need_${i}" onchange="syncSelects('q3_need_${i}', 'q3_need_m_${i}'); saveAndCalculate();" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none w-full bg-white">
+                            <option value="Ya">Ya</option>
+                            <option value="Tidak">Tidak</option>
+                        </select>
+                    </td>
+                    <td class="p-2.5 text-center">
+                        <select id="q3_importance_${i}" onchange="syncSelects('q3_importance_${i}', 'q3_importance_m_${i}'); saveAndCalculate();" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none w-full bg-white">
+                            <option value="Sangat Penting">Sangat Penting</option>
+                            <option value="Penting">Penting</option>
+                            <option value="Cukup Penting">Cukup Penting</option>
+                            <option value="Kurang Penting">Kurang Penting</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // Render Mobile Cards Layout for Question 3
+        function renderMobileCardsQ3() {
+            const container = document.getElementById('q3MobileCardsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 7; i++) {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50/80 rounded-xl p-3 border border-slate-200 space-y-2";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center">${i}</span>
+                        <span class="text-[10px] font-bold text-slate-400">Aktivitas ${i}</span>
+                    </div>
+                    <div>
+                        <input type="text" id="q3_act_m_${i}" oninput="syncInputs('q3_act_m_${i}', 'q3_act_${i}'); updateQ4Options(); saveAndCalculate();" placeholder="Aktivitas ${i} (misal: WhatsApp / ML)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Butuh Internet?</label>
+                            <select id="q3_need_m_${i}" onchange="syncSelects('q3_need_m_${i}', 'q3_need_${i}'); saveAndCalculate();" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Ya">Ya</option>
+                                <option value="Tidak">Tidak</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Seberapa Penting?</label>
+                            <select id="q3_importance_m_${i}" onchange="syncSelects('q3_importance_m_${i}', 'q3_importance_${i}'); saveAndCalculate();" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="Sangat Penting">Sangat Penting</option>
+                                <option value="Penting">Penting</option>
+                                <option value="Cukup Penting">Cukup Penting</option>
+                                <option value="Kurang Penting">Kurang Penting</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        // Synchronize Desktop and Mobile Input fields
+        function syncInputs(sourceId, targetId) {
+            const src = document.getElementById(sourceId);
+            const tgt = document.getElementById(targetId);
+            if (src && tgt) {
+                tgt.value = src.value;
+            }
+        }
+
+        function syncSelects(sourceId, targetId) {
+            const src = document.getElementById(sourceId);
+            const tgt = document.getElementById(targetId);
+            if (src && tgt) {
+                tgt.value = src.value;
+            }
+        }
+
+        // Render Q4 Top 3 Cards
+        function renderCardsQ4() {
+            const container = document.getElementById('q4CardsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 3; i++) {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50/80 rounded-xl p-3 sm:p-4 border border-slate-200 space-y-2.5";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-extrabold bg-blue-600 text-white px-2 py-0.5 rounded-md">Pilihan ${i}</span>
+                        <select id="q4_act_select_${i}" onchange="saveAndCalculate()" class="w-full font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="">-- Pilih Aktivitas dari Soal No. 3 --</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Peran ISP dalam Aktivitas Ini</label>
+                            <textarea id="q4_role_${i}" oninput="saveAndCalculate()" rows="2" placeholder="Bagaimana ISP mendukung lancarnya aktivitas ini?" class="w-full p-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dampak Jika Internet Terputus</label>
+                            <textarea id="q4_impact_${i}" oninput="saveAndCalculate()" rows="2" placeholder="Apa kerugian atau hambatan yang dialami?" class="w-full p-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        // Dynamically update drop-down options for Question 4
+        function updateQ4Options() {
+            for (let i = 1; i <= 3; i++) {
+                const select = document.getElementById(`q4_act_select_${i}`);
+                if (!select) continue;
+                const currentValue = select.value;
+
+                select.innerHTML = '<option value="">-- Pilih Aktivitas dari Soal No. 3 --</option>';
+
+                for (let j = 1; j <= 7; j++) {
+                    const actInput = document.getElementById(`q3_act_${j}`);
+                    if (actInput && actInput.value.trim() !== '') {
+                        const val = actInput.value.trim();
+                        const option = document.createElement('option');
+                        option.value = val;
+                        option.textContent = `${j}. ${val}`;
+                        if (val === currentValue) {
+                            option.selected = true;
+                        }
+                        select.appendChild(option);
+                    }
+                }
+            }
+        }
+
+        // Save Form Data & Calculate Completion Progress
+        function saveAndCalculate() {
+            const formData = {};
+            let filledCount = 0;
+            let totalInputs = 0;
+
+            const textInputIds = [
+                'groupName', 'student1', 'student2', 'classDate',
+                'q1', 'q2_1', 'q2_2', 'q2_3', 'q2_4',
+                'q5', 'q6', 'q7', 'q8_a', 'q8_b', 'q8_c', 'q9', 'q10'
+            ];
+
+            textInputIds.forEach(id => {
+                totalInputs++;
+                const el = document.getElementById(id);
+                if (el) {
+                    formData[id] = el.value;
+                    if (el.value.trim() !== '') filledCount++;
+                }
+            });
+
+            // Q3 Desktop Inputs
+            for (let i = 1; i <= 7; i++) {
+                totalInputs++;
+                const act = document.getElementById(`q3_act_${i}`);
+                const need = document.getElementById(`q3_need_${i}`);
+                const imp = document.getElementById(`q3_importance_${i}`);
+
+                if (act) {
+                    formData[`q3_act_${i}`] = act.value;
+                    if (act.value.trim() !== '') filledCount++;
+                }
+                if (need) formData[`q3_need_${i}`] = need.value;
+                if (imp) formData[`q3_importance_${i}`] = imp.value;
+            }
+
+            // Q4 Inputs
+            for (let i = 1; i <= 3; i++) {
+                totalInputs++;
+                const sel = document.getElementById(`q4_act_select_${i}`);
+                const role = document.getElementById(`q4_role_${i}`);
+                const impact = document.getElementById(`q4_impact_${i}`);
+
+                if (sel) formData[`q4_act_select_${i}`] = sel.value;
+                if (role) formData[`q4_role_${i}`] = role.value;
+                if (impact) formData[`q4_impact_${i}`] = impact.value;
+
+                if (role && role.value.trim() !== '') filledCount++;
+            }
+
+            // Save to localStorage
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+            } catch (e) {
+                console.warn("LocalStorage save error:", e);
+            }
+
+            // Calculate percentage
+            const percentage = Math.min(100, Math.round((filledCount / totalInputs) * 100));
+
+            // Update Desktop & Mobile Progress Indicators
+            const barDesktop = document.getElementById('progressBarDesktop');
+            const textDesktop = document.getElementById('progressTextDesktop');
+            const barMobile = document.getElementById('progressBarMobile');
+            const textMobile = document.getElementById('progressTextMobile');
+            const textMobileTop = document.getElementById('progressTextMobileTop');
+
+            if (barDesktop) barDesktop.style.width = `${percentage}%`;
+            if (textDesktop) textDesktop.textContent = `${percentage}% Selesai`;
+            if (barMobile) barMobile.style.width = `${percentage}%`;
+            if (textMobile) textMobile.textContent = `${percentage}%`;
+            if (textMobileTop) textMobileTop.textContent = `${percentage}%`;
+        }
+
+        // Restore saved data from localStorage
+        function loadSavedData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return;
+                const data = JSON.parse(saved);
+
+                Object.keys(data).forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.value = data[id];
+                    }
+                });
+
+                // Sync Desktop to Mobile controls for Q3
+                for (let i = 1; i <= 7; i++) {
+                    syncInputs(`q3_act_${i}`, `q3_act_m_${i}`);
+                    syncSelects(`q3_need_${i}`, `q3_need_m_${i}`);
+                    syncSelects(`q3_importance_${i}`, `q3_importance_m_${i}`);
+                }
+
+                updateQ4Options();
+
+                // Restore Q4 choices
+                for (let i = 1; i <= 3; i++) {
+                    const sel = document.getElementById(`q4_act_select_${i}`);
+                    if (sel && data[`q4_act_select_${i}`]) {
+                        sel.value = data[`q4_act_select_${i}`];
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to restore saved state:", e);
+            }
+        }
+
+        // Reset Modal Handlers
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        // Toast Notification System
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            if (isSuccess) {
+                toastIcon.className = "fa-solid fa-check-circle text-emerald-400 text-sm";
+            } else {
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 text-sm";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Export Form Data as JSON File
+        function exportJSON() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) {
+                showToast("Belum ada data untuk diekspor", false);
+                return;
+            }
+            const blob = new Blob([saved], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `LKM_ISP_SMKS_PGRI_Singosari_${document.getElementById('groupName').value || 'Kelompok'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Data LKM berhasil diekspor ke file JSON!");
+        }
+
+        // Copy formatted summary text
+        function copyFormattedText() {
+            let text = `=====================================\n`;
+            text += `LEMBAR KERJA MURID (LKM) - PERAN ISP\n`;
+            text += `SMKS PGRI SINGOSARI\n`;
+            text += `=====================================\n\n`;
+            
+            text += `Kelompok : ${document.getElementById('groupName').value || '-'}\n`;
+            text += `Anggota 1: ${document.getElementById('student1').value || '-'}\n`;
+            text += `Anggota 2: ${document.getElementById('student2').value || '-'}\n`;
+            text += `Kelas/Tgl: ${document.getElementById('classDate').value || '-'}\n\n`;
+
+            text += `1. PENGERTIAN ISP:\n${document.getElementById('q1').value || '-'}\n\n`;
+
+            text += `2. FUNGSI ISP:\n`;
+            text += `- 1: ${document.getElementById('q2_1').value || '-'}\n`;
+            text += `- 2: ${document.getElementById('q2_2').value || '-'}\n`;
+            text += `- 3: ${document.getElementById('q2_3').value || '-'}\n`;
+            text += `- 4: ${document.getElementById('q2_4').value || '-'}\n\n`;
+
+            text += `3. AKTIVITAS PRIBADI:\n`;
+            for (let i = 1; i <= 7; i++) {
+                const act = document.getElementById(`q3_act_${i}`).value || '-';
+                const need = document.getElementById(`q3_need_${i}`).value;
+                const imp = document.getElementById(`q3_importance_${i}`).value;
+                text += `${i}. ${act} | Butuh Internet: ${need} | Tingkat: ${imp}\n`;
+            }
+            text += `\n`;
+
+            text += `4. ANALISIS 3 AKTIVITAS UTAMA:\n`;
+            for (let i = 1; i <= 3; i++) {
+                const act = document.getElementById(`q4_act_select_${i}`).value || '-';
+                const role = document.getElementById(`q4_role_${i}`).value || '-';
+                const impact = document.getElementById(`q4_impact_${i}`).value || '-';
+                text += `Aktivitas ${i}: ${act}\n  - Peran ISP: ${role}\n  - Dampak Terputus: ${impact}\n`;
+            }
+            text += `\n`;
+
+            text += `5. AKTIVITAS BELAJAR:\n${document.getElementById('q5').value || '-'}\n\n`;
+            text += `6. AKTIVITAS KOMUNIKASI:\n${document.getElementById('q6').value || '-'}\n\n`;
+            text += `7. AKTIVITAS HIBURAN:\n${document.getElementById('q7').value || '-'}\n\n`;
+
+            text += `8. ANALISIS GANGGUAN (24 JAM MATI):\n`;
+            text += `a. Terganggu: ${document.getElementById('q8_a').value || '-'}\n`;
+            text += `b. Paling Berdampak: ${document.getElementById('q8_b').value || '-'}\n`;
+            text += `c. Solusi: ${document.getElementById('q8_c').value || '-'}\n\n`;
+
+            text += `9. ANALISIS KEBUTUHAN KECEPATAN:\n${document.getElementById('q9').value || '-'}\n\n`;
+            text += `10. KESIMPULAN PRIBADI:\n${document.getElementById('q10').value || '-'}\n`;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Jawaban disalin ke clipboard HP!");
+            } catch (err) {
+                showToast("Gagal menyalin jawaban", false);
+            }
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>
